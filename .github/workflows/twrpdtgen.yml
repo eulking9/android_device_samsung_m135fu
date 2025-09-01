@@ -1,0 +1,37 @@
+name: Generate TWRP device tree for M13
+
+on:
+  workflow_dispatch: {}   # Run manually
+
+jobs:
+  generate:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout empty repo
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip lz4 unzip git
+          pip install --upgrade pip
+          pip install twrpdtgen
+
+      - name: Download firmware (AP tar.md5)
+        run: |
+          mkdir firmware && cd firmware
+          # TODO: replace this link with your actual M135FUXXSAEYE1 AP firmware
+          wget -O AP.tar.md5 "https://example.com/path/to/AP_M135FUXXSAEYE1.tar.md5"
+          tar -xvf AP.tar.md5
+          lz4 -d recovery.img.lz4 recovery.img
+
+      - name: Run twrpdtgen
+        run: |
+          twrpdtgen firmware/recovery.img --output device_tree
+
+      - name: Upload generated device tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: android_device_samsung_m13
+          path: device_tree/*
